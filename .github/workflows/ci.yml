@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.lock
+      - run: ruff check apps/api tests scripts
+      - run: python -m compileall -q apps/api tests
+      - run: PYTHONPATH=apps/api pytest -q
+      - run: DATABASE_URL=sqlite:///./ci.db PYTHONPATH=apps/api alembic upgrade head
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: apps/web
+        run: npm install
+      - working-directory: apps/web
+        run: npm run lint
+      - working-directory: apps/web
+        run: npm run typecheck
+      - working-directory: apps/web
+        run: npm run build

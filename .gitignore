@@ -1,0 +1,27 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+.next/
+node_modules/
+dist/
+*.db
+*.sqlite
+*.sqlite3
+coverage.xml
+htmlcov/
+playwright-report/
+test-results/
+
+*.tsbuildinfo
+
+# Python virtual environments
+.venv*/
+venv/
+
+# Environment files: keep only the safe example
+.env.*
+!.env.example
+
+# Generated experiment results
+ml/evaluation/results/

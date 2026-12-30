@@ -1,0 +1,17 @@
+name: Good first issue
+description: A bounded task suitable for a first-time contributor
+title: "[Good first issue]: "
+labels: ["good first issue"]
+body:
+  - type: textarea
+    id: goal
+    attributes: { label: Goal, description: What should change? }
+    validations: { required: true }
+  - type: textarea
+    id: context
+    attributes: { label: Context, description: Point to the relevant files or documentation. }
+    validations: { required: true }
+  - type: textarea
+    id: acceptance
+    attributes: { label: Acceptance criteria, description: List observable outcomes and tests. }
+    validations: { required: true }
