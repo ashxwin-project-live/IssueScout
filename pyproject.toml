@@ -5,7 +5,7 @@ description = "Find beginner-friendly open-source issues and understand how to c
 requires-python = ">=3.11"
 dependencies = [
     "fastapi==0.128.2",
-    "uvicorn[standard]==0.40.0",
+    "uvicorn[standard]==0.58.0",
     "sqlalchemy==2.0.50",
     "pydantic==2.13.5",
     "httpx==0.28.1",
