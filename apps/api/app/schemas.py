@@ -1,6 +1,7 @@
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
+
 class RepositoryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     owner: str
@@ -8,6 +9,7 @@ class RepositoryOut(BaseModel):
     html_url: str
     language: str | None = None
     description: str = ""
+
 
 class IssueOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -25,17 +27,21 @@ class IssueOut(BaseModel):
     updated_at: datetime | None
     repository: RepositoryOut | None = None
 
+
 class SearchResponse(BaseModel):
     items: list[IssueOut]
     total: int
     limit: int
     offset: int
 
+
 class SkillsUpdate(BaseModel):
     skills: list[str] = Field(max_length=40)
 
+
 class TrackedPRIn(BaseModel):
     url: HttpUrl
+
 
 class InteractionIn(BaseModel):
     issue_id: int

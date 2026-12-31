@@ -1,4 +1,5 @@
 """Ingest the configured seed repositories and their Markdown documentation."""
+
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,10 @@ repositories = json.loads(Path("repositories.json").read_text())
 with httpx.Client(timeout=90, headers={"X-Admin-Key": KEY}) as client:
     for repository in repositories:
         owner, name = repository["owner"], repository["name"]
-        for endpoint in (f"/api/v1/admin/repos/{owner}/{name}/sync", f"/api/v1/admin/repos/{owner}/{name}/documents/sync"):
+        for endpoint in (
+            f"/api/v1/admin/repos/{owner}/{name}/sync",
+            f"/api/v1/admin/repos/{owner}/{name}/documents/sync",
+        ):
             response = client.post(BASE + endpoint)
             if response.is_error:
                 print(f"FAILED {owner}/{name}: {response.status_code}")
