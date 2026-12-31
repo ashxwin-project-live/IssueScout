@@ -1,4 +1,5 @@
 """Long-running GitHub synchronisation worker. Run as a separate process/container."""
+
 import logging
 import os
 import time
@@ -16,7 +17,9 @@ log = logging.getLogger("issuescout.worker")
 
 
 def refresh_tracked_prs(db):
-    rows = db.scalars(select(TrackedPR).where(TrackedPR.status.in_(["open", "tracking", "closed"]))).all()
+    rows = db.scalars(
+        select(TrackedPR).where(TrackedPR.status.in_(["open", "tracking", "closed"]))
+    ).all()
     updated = 0
     token = os.getenv("GITHUB_TOKEN")
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
@@ -29,7 +32,9 @@ def refresh_tracked_prs(db):
                 parts = parsed.path.strip("/").split("/")
                 if len(parts) < 4 or parts[2] != "pull":
                     continue
-                response = client.get(f"https://api.github.com/repos/{parts[0]}/{parts[1]}/pulls/{parts[3]}")
+                response = client.get(
+                    f"https://api.github.com/repos/{parts[0]}/{parts[1]}/pulls/{parts[3]}"
+                )
                 response.raise_for_status()
                 data = response.json()
                 row.title = data.get("title", row.title)
@@ -47,21 +52,32 @@ def refresh_tracked_prs(db):
 def run_once():
     global _last_discovery_monotonic
     with SessionLocal() as db:
-        repos = db.scalars(select(Repository).order_by(Repository.last_synced_at.asc().nullsfirst()).limit(int(os.getenv("SYNC_REPOSITORIES_PER_CYCLE", "50")))).all()
+        repos = db.scalars(
+            select(Repository)
+            .order_by(Repository.last_synced_at.asc().nullsfirst())
+            .limit(int(os.getenv("SYNC_REPOSITORIES_PER_CYCLE", "50")))
+        ).all()
         synced = 0
         for repo in repos:
             owner, name = repo.owner, repo.name
             run = IngestionRun(repository=f"{owner}/{name}", status="running")
             db.add(run)
             try:
-                result = sync_repository(db, owner, name, max_pages=int(os.getenv("SYNC_MAX_PAGES", "5")))
+                result = sync_repository(
+                    db, owner, name, max_pages=int(os.getenv("SYNC_MAX_PAGES", "5"))
+                )
                 run.status = result["status"]
                 run.upserted = result.get("upserted", 0)
                 run.finished_at = datetime.now(timezone.utc)
                 synced += 1
             except Exception as exc:
                 db.rollback()
-                run = IngestionRun(repository=f"{owner}/{name}", status="failed", error=type(exc).__name__, finished_at=datetime.now(timezone.utc))
+                run = IngestionRun(
+                    repository=f"{owner}/{name}",
+                    status="failed",
+                    error=type(exc).__name__,
+                    finished_at=datetime.now(timezone.utc),
+                )
                 db.add(run)
                 log.exception("Repository sync failed: %s/%s", owner, name)
             db.commit()
@@ -70,7 +86,13 @@ def run_once():
         if _last_discovery_monotonic == 0 or now - _last_discovery_monotonic >= discovery_interval:
             discovery_ok = True
             with SessionLocal() as discovery_db:
-                queries = [x.strip() for x in os.getenv("GITHUB_DISCOVERY_QUERIES", "stars:>1000 archived:false").split(";") if x.strip()]
+                queries = [
+                    x.strip()
+                    for x in os.getenv(
+                        "GITHUB_DISCOVERY_QUERIES", "stars:>1000 archived:false"
+                    ).split(";")
+                    if x.strip()
+                ]
                 for query in queries:
                     try:
                         discover_repositories(discovery_db, query, per_page=30, pages=1)
